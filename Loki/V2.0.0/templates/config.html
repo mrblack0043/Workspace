@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Configuration - Loki Bot{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card bg-secondary">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cog me-2"></i>Bot Configuration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="config-form">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="bot-token" class="form-label">
+                                <i class="fas fa-key me-1"></i>Bot Token
+                            </label>
+                            <input type="password" class="form-control bg-dark text-light" id="bot-token" 
+                                   placeholder="Enter bot token" required>
+                            <div class="form-text text-muted">
+                                Your Telegram bot token from @BotFather
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="user-id" class="form-label">
+                                <i class="fas fa-user me-1"></i>User ID
+                            </label>
+                            <input type="number" class="form-control bg-dark text-light" id="user-id" 
+                                   placeholder="Enter user ID" required>
+                            <div class="form-text text-muted">
+                                Telegram user ID to send media to
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="webhook-url" class="form-label">
+                            <i class="fas fa-link me-1"></i>Webhook URL
+                        </label>
+                        <input type="url" class="form-control bg-dark text-light" id="webhook-url" 
+                               placeholder="Enter webhook URL" required>
+                        <div class="form-text text-muted">
+                            URL to send downloaded media to
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="api-id" class="form-label">
+                                <i class="fas fa-hashtag me-1"></i>API ID
+                            </label>
+                            <input type="number" class="form-control bg-dark text-light" id="api-id" 
+                                   value="15442190" readonly>
+                            <div class="form-text text-muted">
+                                Telegram API ID (pre-configured)
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="api-hash" class="form-label">
+                                <i class="fas fa-lock me-1"></i>API Hash
+                            </label>
+                            <input type="password" class="form-control bg-dark text-light" id="api-hash" 
+                                   value="eb69c94027850b40964f7c0dba5bdcb0" readonly>
+                            <div class="form-text text-muted">
+                                Telegram API Hash (pre-configured)
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6 class="mb-3">
+                        <i class="fas fa-tools me-2"></i>Advanced Settings
+                    </h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="max-retries" class="form-label">
+                                <i class="fas fa-redo me-1"></i>Max Retries
+                            </label>
+                            <input type="number" class="form-control bg-dark text-light" id="max-retries" 
+                                   min="1" max="10" value="5">
+                            <div class="form-text text-muted">
+                                Maximum retry attempts for failed uploads
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="retry-delay" class="form-label">
+                                <i class="fas fa-clock me-1"></i>Retry Delay (seconds)
+                            </label>
+                            <input type="number" class="form-control bg-dark text-light" id="retry-delay" 
+                                   min="1" max="60" value="1">
+                            <div class="form-text text-muted">
+                                Delay between retry attempts
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-light" id="load-config-btn">
+                            <i class="fas fa-download me-1"></i>Load Current
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Save Configuration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Trigger Keywords Section -->
+        <div class="card bg-secondary mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tags me-2"></i>Trigger Keywords
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">The bot responds to these keywords when they appear in reply messages:</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-info">Persian Keywords:</h6>
+                        <ul class="list-unstyled">
+                            <li><code>واسا دان بشه</code></li>
+                            <li><code>واسا دان شه</code></li>
+                            <li><code>بصبر دان بشه</code></li>
+                            <li><code>بصبر دان شه</code></li>
+                            <li><code>واسا</code></li>
+                            <li><code>صبر</code></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-info">English Keywords:</h6>
+                        <ul class="list-unstyled">
+                            <li><code>wait</code></li>
+                            <li><code>waitaesc</code></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> These keywords must be used in a reply to a message containing media for the bot to process it.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('config-form');
+    const loadBtn = document.getElementById('load-config-btn');
+    
+    // Load current configuration
+    loadCurrentConfig();
+    
+    loadBtn.addEventListener('click', loadCurrentConfig);
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveConfiguration();
+    });
+    
+    function loadCurrentConfig() {
+        fetch('/api/config')
+            .then(response => response.json())
+            .then(data => {
+                if (data.bot_token && data.bot_token !== '***HIDDEN***') {
+                    document.getElementById('bot-token').value = data.bot_token;
+                }
+                if (data.user_id) {
+                    document.getElementById('user-id').value = data.user_id;
+                }
+                if (data.webhook_url) {
+                    document.getElementById('webhook-url').value = data.webhook_url;
+                }
+                if (data.api_id) {
+                    document.getElementById('api-id').value = data.api_id;
+                }
+                if (data.api_hash) {
+                    document.getElementById('api-hash').value = data.api_hash;
+                }
+                if (data.max_retries) {
+                    document.getElementById('max-retries').value = data.max_retries;
+                }
+                if (data.retry_delay) {
+                    document.getElementById('retry-delay').value = data.retry_delay;
+                }
+                
+                showToast('Configuration loaded', 'info');
+            })
+            .catch(error => {
+                showToast('Error loading configuration', 'error');
+                console.error('Error:', error);
+            });
+    }
+    
+    function saveConfiguration() {
+        const config = {
+            bot_token: document.getElementById('bot-token').value,
+            user_id: parseInt(document.getElementById('user-id').value),
+            webhook_url: document.getElementById('webhook-url').value,
+            api_id: parseInt(document.getElementById('api-id').value),
+            api_hash: document.getElementById('api-hash').value,
+            max_retries: parseInt(document.getElementById('max-retries').value),
+            retry_delay: parseInt(document.getElementById('retry-delay').value)
+        };
+        
+        // Validate required fields
+        if (!config.bot_token || !config.user_id || !config.webhook_url) {
+            showToast('Please fill in all required fields', 'error');
+            return;
+        }
+        
+        fetch('/api/config', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(config)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Configuration saved successfully', 'success');
+            } else {
+                showToast(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            showToast('Error saving configuration', 'error');
+            console.error('Error:', error);
+        });
+    }
+});
+</script>
+{% endblock %}

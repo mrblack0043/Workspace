@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}Loki Command Center{% endblock %}
+
+{% block content %}
+<!-- Mobile Detection and PWA Install Button -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <button id="mobile-toggle" class="btn btn-outline-success btn-sm d-md-none">
+            <i class="fas fa-mobile-alt me-1"></i>Mobile Mode
+        </button>
+    </div>
+    <div>
+        <button id="pwa-install-btn" class="btn btn-outline-primary btn-sm" style="display: none;">
+            <i class="fas fa-download me-1"></i>Install App
+        </button>
+    </div>
+</div>
+<div class="row">
+    <!-- Control Panel -->
+    <div class="col-lg-4 mb-4">
+        <div class="card bg-secondary">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-power-off me-2"></i>LOKI Control Panel
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Loki Power Button (Mobile Enhanced) -->
+                <div class="text-center mb-4 d-md-none">
+                    <div class="power-button mx-auto" id="loki-power-button">
+                        <div class="power-ring"></div>
+                    </div>
+                    <h6 class="mt-3 text-glow">LOKI CONTROL</h6>
+                    <div class="feature-lights mt-3">
+                        <div class="feature-light" data-icon="💾" data-feature="messageSaver" title="Message Saver">
+                            <div class="feature-label">SAVER</div>
+                        </div>
+                        <div class="feature-light" data-icon="🛡️" data-feature="deletionGuard" title="Deletion Guard">
+                            <div class="feature-label">GUARD</div>
+                        </div>
+                        <div class="feature-light" data-icon="👁️" data-feature="lastSeenReveal" title="Last Seen Reveal">
+                            <div class="feature-label">REVEAL</div>
+                        </div>
+                    </div>
+                    <hr class="my-4">
+                </div>
+                
+                <!-- Desktop Control Buttons -->
+                <div class="d-grid gap-2">
+                    <button id="start-btn" class="btn btn-success btn-lg">
+                        <i class="fas fa-play me-2"></i>Start Bot
+                    </button>
+                    <button id="stop-btn" class="btn btn-danger btn-lg" disabled>
+                        <i class="fas fa-stop me-2"></i>Stop Bot
+                    </button>
+                    <button id="restart-btn" class="btn btn-warning btn-lg" disabled>
+                        <i class="fas fa-redo me-2"></i>Restart Bot
+                    </button>
+                </div>
+                
+                <hr>
+                
+                <div class="row text-center">
+                    <div class="col">
+                        <button id="clear-stats-btn" class="btn btn-outline-light btn-sm">
+                            <i class="fas fa-trash me-1"></i>Clear Stats
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="col-lg-8 mb-4">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="card bg-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-download fa-2x mb-2"></i>
+                        <h3 id="media-processed" class="mb-1">0</h3>
+                        <p class="mb-0">Media Processed</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card bg-success">
+                    <div class="card-body text-center">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                        <h3 id="successful-uploads" class="mb-1">0</h3>
+                        <p class="mb-0">Successful Uploads</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card bg-danger">
+                    <div class="card-body text-center">
+                        <i class="fas fa-times-circle fa-2x mb-2"></i>
+                        <h3 id="failed-uploads" class="mb-1">0</h3>
+                        <p class="mb-0">Failed Uploads</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="card bg-warning">
+                    <div class="card-body text-center">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                        <h3 id="errors-count" class="mb-1">0</h3>
+                        <p class="mb-0">Errors</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Real-time Chart -->
+    <div class="col-lg-8 mb-4">
+        <div class="card bg-secondary">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Activity Chart
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="activity-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="col-lg-4 mb-4">
+        <div class="card bg-secondary">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="info-item">
+                    <strong>Status:</strong>
+                    <span id="bot-status" class="badge bg-secondary">Unknown</span>
+                </div>
+                <div class="info-item">
+                    <strong>Uptime:</strong>
+                    <span id="uptime">0h 0m</span>
+                </div>
+                <div class="info-item">
+                    <strong>Last Activity:</strong>
+                    <small id="last-activity" class="text-muted">None</small>
+                </div>
+                <div class="info-item">
+                    <strong>Success Rate:</strong>
+                    <span id="success-rate">0%</span>
+                </div>
+                
+                <hr>
+                
+                <div class="progress mb-2">
+                    <div id="success-progress" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+                    <div id="failed-progress" class="progress-bar bg-danger" role="progressbar" style="width: 0%"></div>
+                </div>
+                <small class="text-muted">Upload Success Rate</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-secondary">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="recent-activity" class="activity-log">
+                    <p class="text-muted">No recent activity</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Initialize dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+});
+
+function initializeDashboard() {
+    // Initialize activity chart
+    const ctx = document.getElementById('activity-chart').getContext('2d');
+    window.activityChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Media Processed',
+                data: [],
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: 'white'
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: 'white'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                },
+                y: {
+                    ticks: {
+                        color: 'white'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                }
+            }
+        }
+    });
+    
+    // Setup control buttons
+    setupControlButtons();
+}
+
+function setupControlButtons() {
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const clearStatsBtn = document.getElementById('clear-stats-btn');
+    
+    startBtn.addEventListener('click', () => {
+        fetch('/api/start', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Bot started successfully', 'success');
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showToast('Error starting bot', 'error');
+                console.error('Error:', error);
+            });
+    });
+    
+    stopBtn.addEventListener('click', () => {
+        fetch('/api/stop', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Bot stopped successfully', 'warning');
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showToast('Error stopping bot', 'error');
+                console.error('Error:', error);
+            });
+    });
+    
+    restartBtn.addEventListener('click', () => {
+        fetch('/api/stop', { method: 'POST' })
+            .then(() => {
+                setTimeout(() => {
+                    fetch('/api/start', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                showToast('Bot restarted successfully', 'success');
+                            } else {
+                                showToast(data.message, 'error');
+                            }
+                        });
+                }, 2000);
+            });
+    });
+    
+    clearStatsBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to clear all statistics?')) {
+            fetch('/api/clear-stats', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Statistics cleared', 'info');
+                    } else {
+                        showToast(data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Error clearing statistics', 'error');
+                    console.error('Error:', error);
+                });
+        }
+    });
+}
+
+function updateDashboard(data) {
+    const stats = data.stats || {};
+    const isRunning = data.running || false;
+    
+    // Update statistics
+    document.getElementById('media-processed').textContent = stats.media_processed || 0;
+    document.getElementById('successful-uploads').textContent = stats.successful_uploads || 0;
+    document.getElementById('failed-uploads').textContent = stats.failed_uploads || 0;
+    document.getElementById('errors-count').textContent = stats.errors_count || 0;
+    
+    // Update system info
+    const statusBadge = document.getElementById('bot-status');
+    if (isRunning) {
+        statusBadge.textContent = 'Running';
+        statusBadge.className = 'badge bg-success';
+    } else {
+        statusBadge.textContent = 'Stopped';
+        statusBadge.className = 'badge bg-danger';
+    }
+    
+    // Update uptime
+    const uptimeSeconds = stats.uptime_seconds || 0;
+    const hours = Math.floor(uptimeSeconds / 3600);
+    const minutes = Math.floor((uptimeSeconds % 3600) / 60);
+    document.getElementById('uptime').textContent = `${hours}h ${minutes}m`;
+    
+    // Update last activity
+    const lastActivity = stats.last_activity || 'None';
+    if (lastActivity !== 'None') {
+        const date = new Date(lastActivity);
+        document.getElementById('last-activity').textContent = date.toLocaleString();
+    } else {
+        document.getElementById('last-activity').textContent = 'None';
+    }
+    
+    // Update success rate
+    const total = (stats.successful_uploads || 0) + (stats.failed_uploads || 0);
+    const successRate = total > 0 ? Math.round((stats.successful_uploads || 0) / total * 100) : 0;
+    document.getElementById('success-rate').textContent = `${successRate}%`;
+    
+    // Update progress bar
+    const successPercent = total > 0 ? (stats.successful_uploads || 0) / total * 100 : 0;
+    const failedPercent = total > 0 ? (stats.failed_uploads || 0) / total * 100 : 0;
+    document.getElementById('success-progress').style.width = `${successPercent}%`;
+    document.getElementById('failed-progress').style.width = `${failedPercent}%`;
+    
+    // Update control buttons
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    
+    if (isRunning) {
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        restartBtn.disabled = false;
+    } else {
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        restartBtn.disabled = true;
+    }
+    
+    // Update chart
+    updateActivityChart(stats.media_processed || 0);
+}
+
+function updateActivityChart(mediaCount) {
+    const chart = window.activityChart;
+    const now = new Date().toLocaleTimeString();
+    
+    chart.data.labels.push(now);
+    chart.data.datasets[0].data.push(mediaCount);
+    
+    // Keep only last 20 data points
+    if (chart.data.labels.length > 20) {
+        chart.data.labels.shift();
+        chart.data.datasets[0].data.shift();
+    }
+    
+    chart.update('none');
+}
+</script>
+{% endblock %}

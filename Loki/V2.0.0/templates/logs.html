@@ -1,0 +1,376 @@
+{% extends "base.html" %}
+
+{% block title %}Logs - Loki Bot{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-secondary">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-alt me-2"></i>System Logs
+                </h5>
+                <div>
+                    <button id="refresh-logs-btn" class="btn btn-outline-light btn-sm me-2">
+                        <i class="fas fa-sync-alt me-1"></i>Refresh
+                    </button>
+                    <button id="clear-logs-btn" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-trash me-1"></i>Clear Logs
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text bg-dark text-light">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control bg-dark text-light" id="log-filter" 
+                               placeholder="Filter logs by keyword...">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="log-level" id="all-logs" value="all" checked>
+                        <label class="btn btn-outline-light" for="all-logs">All</label>
+                        
+                        <input type="radio" class="btn-check" name="log-level" id="info-logs" value="INFO">
+                        <label class="btn btn-outline-info" for="info-logs">Info</label>
+                        
+                        <input type="radio" class="btn-check" name="log-level" id="warning-logs" value="WARNING">
+                        <label class="btn btn-outline-warning" for="warning-logs">Warning</label>
+                        
+                        <input type="radio" class="btn-check" name="log-level" id="error-logs" value="ERROR">
+                        <label class="btn btn-outline-danger" for="error-logs">Error</label>
+                    </div>
+                </div>
+                
+                <div id="logs-container" class="logs-container">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                        <p>Loading logs...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Log Updates -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card bg-secondary">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-broadcast-tower me-2"></i>Live Activity Feed
+                </h5>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="auto-scroll" checked>
+                    <label class="form-check-label text-light" for="auto-scroll">
+                        Auto Scroll
+                    </label>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="live-activity" class="live-activity">
+                    <p class="text-muted">Waiting for activity...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let allLogs = [];
+    let filteredLogs = [];
+    
+    const logsContainer = document.getElementById('logs-container');
+    const liveActivity = document.getElementById('live-activity');
+    const logFilter = document.getElementById('log-filter');
+    const refreshBtn = document.getElementById('refresh-logs-btn');
+    const clearLogsBtn = document.getElementById('clear-logs-btn');
+    const autoScroll = document.getElementById('auto-scroll');
+    
+    // Load logs on page load
+    loadLogs();
+    
+    // Event listeners
+    refreshBtn.addEventListener('click', loadLogs);
+    clearLogsBtn.addEventListener('click', clearLogs);
+    logFilter.addEventListener('input', filterLogs);
+    
+    // Log level filter
+    document.querySelectorAll('input[name="log-level"]').forEach(radio => {
+        radio.addEventListener('change', filterLogs);
+    });
+    
+    // Auto-refresh logs every 5 seconds
+    setInterval(loadLogs, 5000);
+    
+    function loadLogs() {
+        fetch('/api/logs')
+            .then(response => response.json())
+            .then(data => {
+                if (data.logs) {
+                    allLogs = data.logs;
+                    filterLogs();
+                } else if (data.error) {
+                    showError('Error loading logs: ' + data.error);
+                }
+            })
+            .catch(error => {
+                showError('Error fetching logs: ' + error.message);
+            });
+    }
+    
+    function filterLogs() {
+        const filterText = logFilter.value.toLowerCase();
+        const selectedLevel = document.querySelector('input[name="log-level"]:checked').value;
+        
+        filteredLogs = allLogs.filter(log => {
+            const matchesFilter = filterText === '' || log.toLowerCase().includes(filterText);
+            const matchesLevel = selectedLevel === 'all' || log.includes(selectedLevel);
+            return matchesFilter && matchesLevel;
+        });
+        
+        displayLogs();
+    }
+    
+    function displayLogs() {
+        if (filteredLogs.length === 0) {
+            logsContainer.innerHTML = '<p class="text-muted">No logs found</p>';
+            return;
+        }
+        
+        const logsHtml = filteredLogs.map(log => {
+            const logLevel = getLogLevel(log);
+            const logClass = getLogClass(logLevel);
+            const timestamp = extractTimestamp(log);
+            const message = extractMessage(log);
+            
+            return `
+                <div class="log-entry ${logClass}">
+                    <div class="log-timestamp">${timestamp}</div>
+                    <div class="log-level">
+                        <span class="badge bg-${getLogBadgeColor(logLevel)}">${logLevel}</span>
+                    </div>
+                    <div class="log-message">${escapeHtml(message)}</div>
+                </div>
+            `;
+        }).join('');
+        
+        logsContainer.innerHTML = logsHtml;
+        
+        // Auto scroll to bottom if enabled
+        if (autoScroll.checked) {
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+    }
+    
+    function getLogLevel(log) {
+        if (log.includes('ERROR')) return 'ERROR';
+        if (log.includes('WARNING')) return 'WARNING';
+        if (log.includes('INFO')) return 'INFO';
+        if (log.includes('DEBUG')) return 'DEBUG';
+        return 'INFO';
+    }
+    
+    function getLogClass(level) {
+        switch (level) {
+            case 'ERROR': return 'log-error';
+            case 'WARNING': return 'log-warning';
+            case 'DEBUG': return 'log-debug';
+            default: return 'log-info';
+        }
+    }
+    
+    function getLogBadgeColor(level) {
+        switch (level) {
+            case 'ERROR': return 'danger';
+            case 'WARNING': return 'warning';
+            case 'DEBUG': return 'secondary';
+            default: return 'info';
+        }
+    }
+    
+    function extractTimestamp(log) {
+        const match = log.match(/(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/);
+        return match ? match[1] : '';
+    }
+    
+    function extractMessage(log) {
+        // Remove timestamp and log level, return the message part
+        return log.replace(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}[^-]*- [^-]* - [^-]* - /, '');
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    function showError(message) {
+        logsContainer.innerHTML = `
+            <div class="alert alert-danger" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                ${message}
+            </div>
+        `;
+    }
+    
+    function clearLogs() {
+        if (confirm('Are you sure you want to clear all logs? This action cannot be undone.')) {
+            // This would require implementing a clear logs endpoint
+            showToast('Clear logs functionality not implemented yet', 'warning');
+        }
+    }
+    
+    // Live activity updates
+    function addLiveActivity(message, type = 'info') {
+        const timestamp = new Date().toLocaleTimeString();
+        const activityHtml = `
+            <div class="activity-item activity-${type}">
+                <span class="activity-time">${timestamp}</span>
+                <span class="activity-message">${escapeHtml(message)}</span>
+            </div>
+        `;
+        
+        liveActivity.insertAdjacentHTML('afterbegin', activityHtml);
+        
+        // Keep only last 20 activities
+        const activities = liveActivity.querySelectorAll('.activity-item');
+        if (activities.length > 20) {
+            activities[activities.length - 1].remove();
+        }
+        
+        // Auto scroll if enabled
+        if (autoScroll.checked) {
+            liveActivity.scrollTop = 0;
+        }
+    }
+    
+    // Listen for socket events for live updates
+    if (window.socket) {
+        window.socket.on('log_update', function(data) {
+            addLiveActivity(data.message, data.level);
+        });
+        
+        window.socket.on('stats_update', function(data) {
+            // Add activity based on stats changes
+            if (data.stats && data.stats.last_activity) {
+                addLiveActivity('Media processed successfully', 'success');
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.logs-container {
+    max-height: 500px;
+    overflow-y: auto;
+    background-color: #1a1a1a;
+    border: 1px solid #444;
+    border-radius: 0.375rem;
+    padding: 1rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+}
+
+.log-entry {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid #333;
+}
+
+.log-entry:last-child {
+    border-bottom: none;
+}
+
+.log-timestamp {
+    color: #888;
+    white-space: nowrap;
+}
+
+.log-level {
+    white-space: nowrap;
+}
+
+.log-message {
+    word-break: break-word;
+}
+
+.log-error {
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+.log-warning {
+    background-color: rgba(255, 193, 7, 0.1);
+}
+
+.log-info {
+    background-color: rgba(13, 202, 240, 0.1);
+}
+
+.log-debug {
+    background-color: rgba(108, 117, 125, 0.1);
+}
+
+.live-activity {
+    max-height: 300px;
+    overflow-y: auto;
+    background-color: #1a1a1a;
+    border: 1px solid #444;
+    border-radius: 0.375rem;
+    padding: 1rem;
+}
+
+.activity-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid #333;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-time {
+    color: #888;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    margin-right: 1rem;
+}
+
+.activity-message {
+    flex: 1;
+}
+
+.activity-success {
+    border-left: 3px solid #28a745;
+    padding-left: 0.5rem;
+}
+
+.activity-error {
+    border-left: 3px solid #dc3545;
+    padding-left: 0.5rem;
+}
+
+.activity-warning {
+    border-left: 3px solid #ffc107;
+    padding-left: 0.5rem;
+}
+
+.activity-info {
+    border-left: 3px solid #17a2b8;
+    padding-left: 0.5rem;
+}
+</style>
+{% endblock %}

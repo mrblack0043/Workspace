@@ -1,0 +1,559 @@
+/* Loki Mobile-Enhanced Futuristic CSS - Neon Green Theme */
+
+:root {
+    /* Loki Neon Color Palette */
+    --loki-primary: #00ff88;
+    --loki-secondary: #00cc6a;
+    --loki-accent: #88ffaa;
+    --loki-dark: #0a0f0a;
+    --loki-darker: #050805;
+    --loki-light: #1a2f1a;
+    --loki-glow: #00ff88;
+    --loki-circuit: #22ff99;
+    
+    /* Advanced Gradients */
+    --loki-gradient-primary: linear-gradient(135deg, #00ff88 0%, #00cc6a 50%, #88ffaa 100%);
+    --loki-gradient-dark: linear-gradient(135deg, #0a0f0a 0%, #1a2f1a 100%);
+    --loki-gradient-glow: radial-gradient(circle at center, rgba(0, 255, 136, 0.3) 0%, transparent 70%);
+    
+    /* Circuit Animation Variables */
+    --circuit-speed: 3s;
+    --pulse-speed: 2s;
+    --glow-intensity: 0 0 20px var(--loki-glow);
+}
+
+/* Global Futuristic Setup */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--loki-darker);
+    background-image: 
+        radial-gradient(circle at 25% 25%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(136, 255, 170, 0.08) 0%, transparent 50%),
+        linear-gradient(45deg, transparent 30%, rgba(0, 255, 136, 0.03) 50%, transparent 70%);
+    min-height: 100vh;
+    font-family: 'Orbitron', 'Rajdhani', 'Exo 2', monospace;
+    color: var(--loki-accent);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* Circuit Board Background Animation */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 98px,
+            rgba(0, 255, 136, 0.03) 100px
+        ),
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 98px,
+            rgba(0, 255, 136, 0.03) 100px
+        );
+    animation: circuitFlow var(--circuit-speed) linear infinite;
+    z-index: -1;
+    pointer-events: none;
+}
+
+@keyframes circuitFlow {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(100px, 100px); }
+}
+
+/* Enhanced Navbar - Loki Style */
+.navbar {
+    background: rgba(10, 15, 10, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 2px solid var(--loki-primary);
+    box-shadow: 
+        0 4px 20px rgba(0, 255, 136, 0.3),
+        inset 0 1px 0 rgba(0, 255, 136, 0.1);
+    position: relative;
+}
+
+.navbar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--loki-gradient-primary);
+    animation: pulseGlow var(--pulse-speed) ease-in-out infinite alternate;
+}
+
+.navbar-brand {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: 1.8rem;
+    color: var(--loki-primary);
+    text-shadow: var(--glow-intensity);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-brand::before {
+    content: '⚡';
+    font-size: 2rem;
+    animation: rotate 4s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Futuristic Cards */
+.card {
+    background: rgba(10, 15, 10, 0.9);
+    border: 1px solid var(--loki-primary);
+    border-radius: 15px;
+    box-shadow: 
+        0 8px 32px rgba(0, 255, 136, 0.2),
+        inset 0 1px 0 rgba(0, 255, 136, 0.1);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: var(--loki-gradient-primary);
+    animation: cardScan 3s ease-in-out infinite;
+}
+
+@keyframes cardScan {
+    0% { left: -100%; }
+    50% { left: 100%; }
+    100% { left: -100%; }
+}
+
+.card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 
+        0 20px 40px rgba(0, 255, 136, 0.4),
+        inset 0 1px 0 rgba(0, 255, 136, 0.2);
+    border-color: var(--loki-accent);
+}
+
+.card-header {
+    background: rgba(0, 255, 136, 0.1);
+    border-bottom: 1px solid var(--loki-primary);
+    padding: 1.5rem;
+    position: relative;
+}
+
+.card-title {
+    color: var(--loki-primary);
+    font-family: 'Orbitron', monospace;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px currentColor;
+}
+
+/* Futuristic Buttons */
+.btn {
+    border-radius: 25px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border: 2px solid;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-success {
+    background: var(--loki-gradient-primary);
+    border-color: var(--loki-primary);
+    color: var(--loki-darker);
+    box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4);
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 255, 136, 0.6);
+    text-shadow: 0 0 10px currentColor;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+    border-color: #ff4757;
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffa502 0%, #ff6348 100%);
+    border-color: #ffa502;
+    color: white;
+    box-shadow: 0 4px 15px rgba(255, 165, 2, 0.4);
+}
+
+/* Power Button - Central Feature */
+.power-button {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: var(--loki-gradient-primary);
+    border: 4px solid var(--loki-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 
+        0 0 30px rgba(0, 255, 136, 0.5),
+        inset 0 0 30px rgba(0, 255, 136, 0.2);
+}
+
+.power-button::before {
+    content: '';
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    border: 2px solid var(--loki-primary);
+    border-radius: 50%;
+    animation: powerPulse var(--pulse-speed) ease-in-out infinite;
+}
+
+.power-button::after {
+    content: '⚡';
+    font-size: 3rem;
+    color: var(--loki-darker);
+    text-shadow: 0 0 10px currentColor;
+    animation: powerRotate 4s linear infinite;
+}
+
+.power-button.active {
+    background: var(--loki-gradient-primary);
+    box-shadow: 
+        0 0 50px rgba(0, 255, 136, 0.8),
+        inset 0 0 50px rgba(0, 255, 136, 0.3);
+}
+
+.power-button.active::after {
+    content: '⚡';
+    animation: powerRotate 1s linear infinite;
+}
+
+@keyframes powerPulse {
+    0%, 100% { 
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% { 
+        transform: scale(1.1);
+        opacity: 0.7;
+    }
+}
+
+@keyframes powerRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Statistics Cards */
+.stat-card {
+    background: rgba(0, 255, 136, 0.1);
+    border: 1px solid var(--loki-primary);
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: var(--loki-gradient-primary);
+    z-index: -1;
+    border-radius: 15px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.stat-card:hover::before {
+    opacity: 0.3;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--loki-primary);
+    text-shadow: var(--glow-intensity);
+    font-family: 'Orbitron', monospace;
+}
+
+.stat-label {
+    color: var(--loki-accent);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+/* Feature Lights */
+.feature-lights {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 2rem;
+    gap: 1rem;
+}
+
+.feature-light {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(0, 255, 136, 0.2);
+    border: 2px solid var(--loki-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.feature-light.active {
+    background: var(--loki-gradient-primary);
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+    animation: lightPulse var(--pulse-speed) ease-in-out infinite;
+}
+
+.feature-light::before {
+    content: attr(data-icon);
+    font-size: 1.5rem;
+    color: var(--loki-primary);
+}
+
+.feature-light.active::before {
+    color: var(--loki-darker);
+    text-shadow: 0 0 5px currentColor;
+}
+
+@keyframes lightPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Mobile Responsive Enhancements */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.4rem;
+    }
+    
+    .power-button {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .power-button::after {
+        font-size: 2.5rem;
+    }
+    
+    .feature-lights {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .feature-light {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0.5rem;
+    }
+    
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+    
+    .power-button {
+        width: 80px;
+        height: 80px;
+    }
+    
+    .power-button::after {
+        font-size: 2rem;
+    }
+}
+
+/* Form Controls - Futuristic Style */
+.form-control {
+    background: rgba(10, 15, 10, 0.8);
+    border: 2px solid var(--loki-primary);
+    border-radius: 10px;
+    color: var(--loki-accent);
+    font-family: 'Rajdhani', sans-serif;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    background: rgba(10, 15, 10, 0.9);
+    border-color: var(--loki-accent);
+    box-shadow: 
+        0 0 20px rgba(0, 255, 136, 0.4),
+        inset 0 0 20px rgba(0, 255, 136, 0.1);
+    color: var(--loki-primary);
+}
+
+/* Progress Bars */
+.progress {
+    background: rgba(10, 15, 10, 0.8);
+    border: 1px solid var(--loki-primary);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 10px;
+}
+
+.progress-bar {
+    background: var(--loki-gradient-primary);
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+    animation: progressGlow var(--pulse-speed) ease-in-out infinite alternate;
+}
+
+@keyframes progressGlow {
+    0% { box-shadow: 0 0 10px rgba(0, 255, 136, 0.8); }
+    100% { box-shadow: 0 0 20px rgba(0, 255, 136, 1); }
+}
+
+/* Activity Log - Matrix Style */
+.activity-log {
+    background: rgba(0, 0, 0, 0.9);
+    border: 1px solid var(--loki-primary);
+    border-radius: 10px;
+    font-family: 'Courier New', monospace;
+    color: var(--loki-primary);
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 1rem;
+    position: relative;
+}
+
+.activity-log::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--loki-gradient-primary);
+    animation: scanLine 2s linear infinite;
+}
+
+@keyframes scanLine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--loki-darker);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--loki-gradient-primary);
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--loki-accent);
+}
+
+/* Pulse Animations */
+@keyframes pulseGlow {
+    0%, 100% { 
+        opacity: 1;
+        filter: brightness(1);
+    }
+    50% { 
+        opacity: 0.7;
+        filter: brightness(1.2);
+    }
+}
+
+/* Status Indicators */
+.status-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    animation: statusPulse var(--pulse-speed) ease-in-out infinite;
+}
+
+.status-indicator.online {
+    background: var(--loki-primary);
+    box-shadow: 0 0 10px var(--loki-primary);
+}
+
+.status-indicator.offline {
+    background: #ff4757;
+    box-shadow: 0 0 10px #ff4757;
+}
+
+@keyframes statusPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Load Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Exo+2:wght@300;400;600;700&display=swap');
